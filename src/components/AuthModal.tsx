@@ -8,12 +8,8 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   AlertCircle, 
-  ArrowRight,
-  Sparkles,
   Building2,
-  LogIn,
-  Crown,
-  Landmark
+  LogIn
 } from 'lucide-react';
 import { User, ADMIN_EMAIL, isAdminEmail } from '../types';
 
@@ -39,7 +35,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'Chính chủ' | 'ARV Partner' | 'Môi giới xác thực' | 'Nhà đầu tư'>('Chính chủ');
   
   // Login fields
   const [loginIdentifier, setLoginIdentifier] = useState(''); // phone or email
@@ -97,10 +92,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       name: name.trim(),
       phone: phone.trim(),
       email: normalizedEmail,
-      role: isRegisteringAdmin ? 'Admin' : role,
+      role: isRegisteringAdmin ? 'Admin' : 'Chính chủ',
       isAdmin: isRegisteringAdmin,
       status: 'active',
-      avatar: `https://images.unsplash.com/photo-${role === 'Chính chủ' ? '1534528741775-53994a69daeb' : '1507003211169-0a1dd7228f2d'}?auto=format&fit=crop&w=200&q=80`,
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
       joinedDate: 'Tháng 11/2026',
     };
 
@@ -216,66 +211,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     setErrorMsg('Số điện thoại, email hoặc mật khẩu không chính xác. Nếu chưa có tài khoản, vui lòng chọn "Đăng ký".');
-  };
-
-  const handleQuickDemoLogin = (demoRole: 'Chính chủ' | 'ARV Partner' | 'Cán bộ VIB' | 'Admin') => {
-    if (demoRole === 'Admin') {
-      const existingAdmin = platformUsers.find(u => isAdminEmail(u.email));
-      const adminUser: User = existingAdmin
-        ? { ...existingAdmin, role: 'Admin', isAdmin: true, status: 'active' }
-        : {
-            id: 'admin-001',
-            name: 'Minh Tú (Admin ARV)',
-            phone: '0909 000 999',
-            email: ADMIN_EMAIL,
-            role: 'Admin',
-            isAdmin: true,
-            status: 'active',
-            avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80',
-            joinedDate: '01/2026',
-          };
-      localStorage.setItem('arv_current_user', JSON.stringify(adminUser));
-      onLoginSuccess(adminUser);
-      onClose();
-      return;
-    }
-
-    if (demoRole === 'Cán bộ VIB') {
-      const existingVibOfficer = platformUsers.find(u => u.role === 'Cán bộ VIB');
-      const vibUser: User = existingVibOfficer
-        ? { ...existingVibOfficer, role: 'Cán bộ VIB', status: 'active' }
-        : {
-            id: 'vib-officer-001',
-            name: 'Phạm Quốc Khánh (Cán bộ VIB)',
-            phone: '0902 220 088',
-            email: 'canbo.vib@vib.com.vn',
-            role: 'Cán bộ VIB',
-            status: 'active',
-            avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80',
-            joinedDate: '15/02/2026',
-          };
-      localStorage.setItem('arv_current_user', JSON.stringify(vibUser));
-      onLoginSuccess(vibUser);
-      onClose();
-      return;
-    }
-
-    const demoUser: User = {
-      id: `demo-${Date.now().toString().slice(-4)}`,
-      name: demoRole === 'Chính chủ' ? 'Nguyễn Văn Minh' : 'Lê Hoàng Long',
-      phone: demoRole === 'Chính chủ' ? '0908 334 556' : '0912 888 999',
-      email: demoRole === 'Chính chủ' ? 'minh.nguyen@gmail.com' : 'partner.long@daugia.click',
-      role: demoRole,
-      status: 'active',
-      avatar: demoRole === 'Chính chủ' 
-        ? 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'
-        : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-      joinedDate: 'Tháng 11/2026',
-    };
-
-    localStorage.setItem('arv_current_user', JSON.stringify(demoUser));
-    onLoginSuccess(demoUser);
-    onClose();
   };
 
   return (
@@ -488,26 +423,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Vai trò của bạn</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['Chính chủ', 'ARV Partner', 'Nhà đầu tư'] as const).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setRole(r)}
-                      className={`py-2 px-2 rounded-xl border font-bold text-center cursor-pointer transition-all text-[11px] ${
-                        role === r
-                          ? 'border-orange-500 bg-orange-50 text-orange-700 ring-1 ring-orange-500/20'
-                          : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <button
                 type="submit"
                 className="w-full py-3 bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold text-xs rounded-xl shadow-md shadow-orange-500/25 transition-all cursor-pointer flex items-center justify-center gap-1.5 mt-2"
@@ -517,62 +432,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </form>
           )}
-
-          {/* Quick Demo Login Option */}
-          <div className="pt-3 border-t border-slate-100 space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center">
-              Hoặc trải nghiệm nhanh tài khoản mẫu
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickDemoLogin('Chính chủ')}
-                className="p-2 rounded-xl border border-slate-200 hover:border-orange-300 hover:bg-orange-50/50 text-[11px] font-semibold text-slate-700 text-left transition-colors cursor-pointer"
-              >
-                <div className="font-bold text-slate-900">👤 Tài khoản Chính Chủ</div>
-                <div className="text-[10px] text-slate-400">SĐT: 0908 334 556</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickDemoLogin('ARV Partner')}
-                className="p-2 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 text-[11px] font-semibold text-slate-700 text-left transition-colors cursor-pointer"
-              >
-                <div className="font-bold text-blue-900">⭐ ARV Partner Pro</div>
-                <div className="text-[10px] text-slate-400">SĐT: 0912 888 999</div>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleQuickDemoLogin('Cán bộ VIB')}
-              className="w-full p-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-950 text-[11px] font-semibold text-left transition-colors cursor-pointer flex items-center justify-between"
-            >
-              <div className="flex items-center gap-2">
-                <Landmark className="w-4 h-4 text-rose-600 shrink-0" />
-                <div>
-                  <div className="font-bold text-rose-800">Đăng nhập Cấp Level: Cán bộ VIB</div>
-                  <div className="text-[10px] text-rose-600">canbo.vib@vib.com.vn (Chỉnh sửa lịch & địa điểm đấu giá)</div>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-rose-600" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleQuickDemoLogin('Admin')}
-              className="w-full p-2.5 rounded-xl border border-slate-800 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold text-left transition-colors cursor-pointer flex items-center justify-between"
-            >
-              <div className="flex items-center gap-2">
-                <Crown className="w-4 h-4 text-amber-400 shrink-0" />
-                <div>
-                  <div className="font-bold text-amber-300">Đăng nhập Admin Hệ Thống</div>
-                  <div className="text-[10px] text-slate-300">{ADMIN_EMAIL} (Toàn quyền quản lý & cấp level)</div>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-amber-400" />
-            </button>
-          </div>
         </div>
       </div>
     </div>

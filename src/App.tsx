@@ -1900,6 +1900,34 @@ export default function App() {
             )}
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+          {/* Dedicated Section: Tài sản Thanh lý thế chấp VIB (Tag: Thanh lý) */}
+          <VibLiquidationSection
+            properties={properties}
+            favorites={favorites}
+            compareList={compareList}
+            currentUser={currentUser}
+            auctionSubscriptions={userAuctionSubscriptions}
+            allAuctionSubscriptions={auctionSubscriptions}
+            auctionNotifications={userAuctionNotifications}
+            onRequireLogin={handleOpenAuthModal}
+            onToggleFavorite={handleToggleFavorite}
+            onToggleCompare={handleToggleCompare}
+            onToggleWatchAuction={handleToggleWatchAuction}
+            zaloRegisteredPropertyIds={zaloRegisteredPropertyIds}
+            onOpenZaloReminder={(p) => setZaloReminderProp(p)}
+            canManageZaloAdmin={canManageZaloAdmin}
+            onOpenZaloAdmin={() => setIsZaloAdminOpen(true)}
+            onEditLiquidationProperty={handleOpenEditLiquidation}
+            onMarkNotificationRead={handleMarkAuctionNotificationRead}
+            onMarkAllNotificationsRead={handleMarkAllAuctionNotificationsRead}
+            onSaveLiquidationUpdate={handleSaveLiquidationUpdate}
+            onSelectProperty={(p) => openPropertyPage(p)}
+            onScheduleViewing={(p) => setScheduleViewingProp(p)}
+            onShareSection={handleShareLink}
+            onShareProperty={(p, url) => handleShareLink(`Bài đăng "${p.title}"`, url)}
+            onImportProperties={handleImportVibProperties}
+          />
+
           {/* Popular Location Highlights (ARV Real Estate Markets) */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
@@ -2311,67 +2339,13 @@ export default function App() {
                       </div>
 
                       {cert && (
-                        <div className="bg-slate-950/70 rounded-xl p-3.5 border border-emerald-500/25 text-[11px] space-y-2 flex-1 flex flex-col justify-between">
-                          <div className="relative rounded-lg overflow-hidden">
-                            <div
-                              aria-hidden="true"
-                              className="space-y-1.5 select-none pointer-events-none blur-[4px] opacity-45"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Loại GCN:</span>
-                                <span className="font-bold text-emerald-300 text-right">••••••••••••••</span>
-                              </div>
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Số phát hành (Seri):</span>
-                                <span className="font-mono font-bold text-white text-right">•• ••••••</span>
-                              </div>
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Số vào sổ cấp GCN:</span>
-                                <span className="font-mono font-semibold text-teal-200 text-right">•• •••••</span>
-                              </div>
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Thửa đất / Tờ BĐ:</span>
-                                <span className="font-semibold text-slate-100 text-right">Thửa ••• • Tờ ••</span>
-                              </div>
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Ngày cấp / Cơ quan:</span>
-                                <span className="font-medium text-slate-200 text-right">••/••/•••• • •••••••••</span>
-                              </div>
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Diện tích & Mục đích:</span>
-                                <span className="font-medium text-slate-200 text-right">••• m² • •••••••</span>
-                              </div>
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Chủ sở hữu:</span>
-                                <span className="font-semibold text-white text-right">•••••• ••• ••••</span>
-                              </div>
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="text-slate-400 shrink-0">Tình trạng thế chấp:</span>
-                                <span className="font-semibold text-emerald-300 text-right">••••••••••••</span>
-                              </div>
-                            </div>
-
-                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center bg-slate-950/55 backdrop-blur-[1.5px] px-3 py-4 rounded-lg border border-emerald-500/20">
-                              <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mb-2">
-                                <Lock className="w-4 h-4 text-emerald-300" />
-                              </div>
-                              <span className="text-xs font-bold text-white leading-snug">
-                                Nội dung thông tin sổ đã được che
-                              </span>
-                              <span className="text-[10px] text-emerald-300/90 mt-0.5 leading-snug">
-                                Đã xác minh sổ gốc bởi ARV • Ẩn chi tiết để bảo mật
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between pt-2 mt-1 border-t border-white/10">
-                            <span className="text-emerald-400 font-semibold">
-                              ✓ Đã xác minh sổ
-                            </span>
-                            <span className="text-orange-400 font-bold group-hover:underline shrink-0">
-                              Xem chi tiết tin →
-                            </span>
-                          </div>
+                        <div className="bg-slate-950/70 rounded-xl px-3.5 py-2.5 border border-emerald-500/25 text-[11px] flex items-center justify-between mt-auto">
+                          <span className="text-emerald-400 font-semibold">
+                            ✓ Đã xác minh sổ
+                          </span>
+                          <span className="text-orange-400 font-bold group-hover:underline shrink-0">
+                            Xem chi tiết tin →
+                          </span>
                         </div>
                       )}
                     </div>
@@ -2448,34 +2422,6 @@ export default function App() {
               )}
             </div>
           </section>
-
-          {/* Dedicated Section: Tài sản Thanh lý thế chấp VIB (Tag: Thanh lý) */}
-          <VibLiquidationSection
-            properties={properties}
-            favorites={favorites}
-            compareList={compareList}
-            currentUser={currentUser}
-            auctionSubscriptions={userAuctionSubscriptions}
-            allAuctionSubscriptions={auctionSubscriptions}
-            auctionNotifications={userAuctionNotifications}
-            onRequireLogin={handleOpenAuthModal}
-            onToggleFavorite={handleToggleFavorite}
-            onToggleCompare={handleToggleCompare}
-            onToggleWatchAuction={handleToggleWatchAuction}
-            zaloRegisteredPropertyIds={zaloRegisteredPropertyIds}
-            onOpenZaloReminder={(p) => setZaloReminderProp(p)}
-            canManageZaloAdmin={canManageZaloAdmin}
-            onOpenZaloAdmin={() => setIsZaloAdminOpen(true)}
-            onEditLiquidationProperty={handleOpenEditLiquidation}
-            onMarkNotificationRead={handleMarkAuctionNotificationRead}
-            onMarkAllNotificationsRead={handleMarkAllAuctionNotificationsRead}
-            onSaveLiquidationUpdate={handleSaveLiquidationUpdate}
-            onSelectProperty={(p) => openPropertyPage(p)}
-            onScheduleViewing={(p) => setScheduleViewingProp(p)}
-            onShareSection={handleShareLink}
-            onShareProperty={(p, url) => handleShareLink(`Bài đăng "${p.title}"`, url)}
-            onImportProperties={handleImportVibProperties}
-          />
         </div>
         </>
         )}
