@@ -127,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </span>
                 </div>
                 <span className="text-[9.5px] sm:text-[11px] text-slate-500 font-medium tracking-tight mt-0.5 truncate max-w-[165px] sm:max-w-none">
-                  Nhà Đất Tốt - Giá Tốt - Chính Sách Vay Tốt
+                  Giá Tốt - Vay Ưu Đãi
                 </span>
               </div>
             </button>
