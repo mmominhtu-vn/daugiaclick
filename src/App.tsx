@@ -88,6 +88,11 @@ import { ScheduleModal } from './components/ScheduleModal';
 import { ArvStandardModal } from './components/ArvStandardModal';
 import { AuthModal } from './components/AuthModal';
 import { Footer } from './components/Footer';
+import {
+  ZaloAuctionReminderModal,
+  ZaloRegisteredReceipt,
+} from './components/ZaloAuctionReminderModal';
+import { ZaloAdminPanel } from './components/ZaloAdminPanel';
 import { ArvVideoHub } from './components/ArvVideoHub';
 import { HomeVideoSection } from './components/HomeVideoSection';
 import { ShortsPlayerModal } from './components/ShortsPlayerModal';
@@ -1335,6 +1340,70 @@ export default function App() {
     return new Set(userAuctionSubscriptions.map((s) => s.propertyId));
   }, [userAuctionSubscriptions]);
 
+  // Zalo OA / ZNS Auction Reminders state (auth tokens kept strictly in React memory)
+  const [zaloReminderProp, setZaloReminderProp] = useState<Property | null>(null);
+  const [zaloReceiptsByPropId, setZaloReceiptsByPropId] = useState<Record<string, ZaloRegisteredReceipt>>({});
+  const [isZaloAdminOpen, setIsZaloAdminOpen] = useState<boolean>(false);
+  const [zaloAdminToken, setZaloAdminToken] = useState<string | null>(null);
+
+  const zaloRegisteredPropertyIds = useMemo(
+    () => new Set(Object.keys(zaloReceiptsByPropId)),
+    [zaloReceiptsByPropId]
+  );
+
+  const canManageZaloAdmin = Boolean(
+    currentUser && (isVibOfficer(currentUser) || isAdminEmail(currentUser.email))
+  );
+
+  const handleZaloReminderRegistered = (receipt: ZaloRegisteredReceipt, property: Property) => {
+    setZaloReceiptsByPropId((prev) => ({ ...prev, [property.id]: receipt }));
+
+    // If user is logged in and not yet watching in-app, automatically add to their in-app watchlist too
+    if (currentUser) {
+      const exists = auctionSubscriptions.some(
+        (s) => s.propertyId === property.id && isSubscriptionOwnedByUser(s, currentUser)
+      );
+      if (!exists) {
+        const schedule = property.auctionSchedule || getDefaultAuctionScheduleForProperty(property);
+        const currentVersion = schedule?.status === 'scheduled' ? schedule.scheduleVersion : 0;
+        const newSub: AuctionWatchSubscription = {
+          id: `auc-watch-${property.id}-${currentUser.id}-${Date.now()}`,
+          userId: currentUser.id,
+          userEmail: currentUser.email,
+          propertyId: property.id,
+          propertyTitle: property.title,
+          followedAt: new Date().toLocaleString('vi-VN'),
+          lastKnownScheduleVersion: currentVersion,
+          lastKnownAuctionDate: schedule?.auctionDate,
+          lastKnownDossierDeadline: schedule?.dossierPurchaseDeadline,
+          remindedNewScheduleVersion: currentVersion,
+        };
+        setAuctionSubscriptions((prev) => [newSub, ...prev]);
+      }
+    }
+
+    showAuctionToast(
+      receipt.znsStatus === 'sent'
+        ? 'Đã gửi xác nhận & bật nhắc Zalo ZNS ✓'
+        : 'Đã đăng ký nhắc lịch đấu giá qua Zalo ✓',
+      `Hệ thống sẽ tự động nhắn Zalo tới ${receipt.phoneMasked} về hạn mua hồ sơ, trước 3 ngày và trước 2 ngày đấu giá "${property.title}".`,
+      'emerald'
+    );
+  };
+
+  const handleZaloReminderUnsubscribed = (propertyId: string) => {
+    setZaloReceiptsByPropId((prev) => {
+      const next = { ...prev };
+      delete next[propertyId];
+      return next;
+    });
+    showAuctionToast(
+      'Đã hủy nhắc lịch Zalo',
+      'Số điện thoại của bạn sẽ ngừng nhận tin nhắn nhắc đấu giá cho tài sản này.',
+      'amber'
+    );
+  };
+
   const handleToggleWatchAuction = (property: Property) => {
     if (!currentUser) {
       handleOpenAuthModal('để theo dõi lịch đấu giá tài sản thanh lý và nhận nhắc lịch tự động');
@@ -1539,6 +1608,29 @@ export default function App() {
         }
       }
 
+      // Also push Zalo ZNS schedule update if staff has unlocked Zalo Admin session in memory
+      if (zaloAdminToken && updatedProp.auctionSchedule?.auctionDate) {
+        void fetch('/api/zalo-reminders/admin/sync-schedule', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${zaloAdminToken}`,
+          },
+          body: JSON.stringify({
+            propertyId: updatedProp.id,
+            propertyTitle: updatedProp.title,
+            auctionDate: updatedProp.auctionSchedule.auctionDate,
+            auctionTime: updatedProp.auctionSchedule.auctionTime || '09:00',
+            dossierPurchaseDeadline: updatedProp.auctionSchedule.dossierPurchaseDeadline,
+            dossierPurchaseDeadlineTime:
+              updatedProp.auctionSchedule.dossierPurchaseDeadlineTime || '17:00',
+            auctionLocation: updatedProp.auctionSchedule.auctionLocation || '',
+          }),
+        }).catch(() => {
+          // Non-blocking background ZNS sync
+        });
+      }
+
       const dossierText = resolvedDossierDate
         ? ` • Hạn mua hồ sơ: ${resolvedDossierTime} ngày ${formatAuctionDateVN(resolvedDossierDate)}`
         : '';
@@ -1645,12 +1737,14 @@ export default function App() {
             auctionSubscription={
               userAuctionSubscriptions.find((s) => s.propertyId === selectedProperty.id) || null
             }
+            isZaloRegistered={zaloRegisteredPropertyIds.has(selectedProperty.id)}
             followerCount={
               auctionSubscriptions.filter((s) => s.propertyId === selectedProperty.id).length
             }
             onToggleFavorite={handleToggleFavorite}
             onToggleCompare={handleToggleCompare}
             onToggleWatchAuction={handleToggleWatchAuction}
+            onOpenZaloReminder={(p) => setZaloReminderProp(p)}
             onSaveLiquidationUpdate={handleSaveLiquidationUpdate}
             onEditLiquidation={handleOpenEditLiquidation}
             onScheduleViewing={(p) => setScheduleViewingProp(p)}
@@ -1770,6 +1864,10 @@ export default function App() {
               onToggleFavorite={handleToggleFavorite}
               onToggleCompare={handleToggleCompare}
               onToggleWatchAuction={handleToggleWatchAuction}
+              zaloRegisteredPropertyIds={zaloRegisteredPropertyIds}
+              onOpenZaloReminder={(p) => setZaloReminderProp(p)}
+              canManageZaloAdmin={canManageZaloAdmin}
+              onOpenZaloAdmin={() => setIsZaloAdminOpen(true)}
               onEditLiquidationProperty={handleOpenEditLiquidation}
               onMarkNotificationRead={handleMarkAuctionNotificationRead}
               onMarkAllNotificationsRead={handleMarkAllAuctionNotificationsRead}
@@ -1998,10 +2096,12 @@ export default function App() {
                         isFavorite={favorites.includes(property.id)}
                         isCompared={compareList.some(p => p.id === property.id)}
                         isWatchingAuction={watchedAuctionPropertyIds.has(property.id)}
+                        isZaloRegistered={zaloRegisteredPropertyIds.has(property.id)}
                         canEditLiquidation={isVibOfficer(currentUser)}
                         onToggleFavorite={handleToggleFavorite}
                         onToggleCompare={handleToggleCompare}
                         onToggleWatchAuction={handleToggleWatchAuction}
+                        onOpenZaloReminder={(p) => setZaloReminderProp(p)}
                         onEditLiquidation={
                           isVibOfficer(currentUser) ? handleOpenEditLiquidation : undefined
                         }
@@ -2081,6 +2181,53 @@ export default function App() {
             )}
           </section>
 
+          {/* AI Suite Showcase Section (Flagship Feature of DAUGIA.CLICK) */}
+          <section id="ai-suite-section" className="scroll-mt-24 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                Bộ Công Cụ ARV AI 3.0
+              </span>
+              <button
+                type="button"
+                onClick={() => handleShareLink('Mục Công cụ ARV AI 3.0', buildSectionUrl('ai_tools'))}
+                className="px-3 py-1 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5 text-orange-500" />
+                <span>Chia sẻ mục Công cụ AI</span>
+              </button>
+            </div>
+            <AiToolsSection
+              initialTab={aiToolInitialTab}
+              initialLoanPrice={loanCalcInitialPrice}
+              onPublishGeneratedListing={handleListingCreated}
+              onOpenPostModal={handleInitiatePost}
+            />
+          </section>
+
+          {/* Featured Real Estate Projects Section */}
+          <section className="space-y-4">
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
+                onClick={() => handleShareLink('Mục Dự Án Mới 2026', buildSectionUrl('projects'))}
+                className="px-3 py-1 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5 text-orange-500" />
+                <span>Chia sẻ mục Dự án mới</span>
+              </button>
+            </div>
+            <ProjectsSection />
+          </section>
+
+          {/* ARV Video & Shorts Showcase on Homepage */}
+          {activeTab === 'home' && (
+            <HomeVideoSection
+              videos={videos}
+              onSelectVideo={handleSelectVideo}
+              onViewAllVideos={() => setActiveTab('videos')}
+            />
+          )}
+
           {/* Dedicated Section: Sổ Đã Xác Minh */}
           <section id="verified-certificates-section" className="space-y-5 scroll-mt-24">
             <div className="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 rounded-3xl p-5 sm:p-7 text-white border border-teal-800/70 shadow-xl">
@@ -2141,6 +2288,7 @@ export default function App() {
                         <img
                           src={prop.images[0]}
                           alt={prop.title}
+                          referrerPolicy="no-referrer"
                           className="w-20 h-20 rounded-xl object-cover shrink-0 border border-white/15"
                         />
                         <div className="flex-1 min-w-0 space-y-1">
@@ -2314,6 +2462,10 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
             onToggleCompare={handleToggleCompare}
             onToggleWatchAuction={handleToggleWatchAuction}
+            zaloRegisteredPropertyIds={zaloRegisteredPropertyIds}
+            onOpenZaloReminder={(p) => setZaloReminderProp(p)}
+            canManageZaloAdmin={canManageZaloAdmin}
+            onOpenZaloAdmin={() => setIsZaloAdminOpen(true)}
             onEditLiquidationProperty={handleOpenEditLiquidation}
             onMarkNotificationRead={handleMarkAuctionNotificationRead}
             onMarkAllNotificationsRead={handleMarkAllAuctionNotificationsRead}
@@ -2324,53 +2476,6 @@ export default function App() {
             onShareProperty={(p, url) => handleShareLink(`Bài đăng "${p.title}"`, url)}
             onImportProperties={handleImportVibProperties}
           />
-
-          {/* AI Suite Showcase Section (Flagship Feature of DAUGIA.CLICK) */}
-          <section id="ai-suite-section" className="scroll-mt-24 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                Bộ Công Cụ ARV AI 3.0
-              </span>
-              <button
-                type="button"
-                onClick={() => handleShareLink('Mục Công cụ ARV AI 3.0', buildSectionUrl('ai_tools'))}
-                className="px-3 py-1 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Share2 className="w-3.5 h-3.5 text-orange-500" />
-                <span>Chia sẻ mục Công cụ AI</span>
-              </button>
-            </div>
-            <AiToolsSection
-              initialTab={aiToolInitialTab}
-              initialLoanPrice={loanCalcInitialPrice}
-              onPublishGeneratedListing={handleListingCreated}
-              onOpenPostModal={handleInitiatePost}
-            />
-          </section>
-
-          {/* Featured Real Estate Projects Section */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-end">
-              <button
-                type="button"
-                onClick={() => handleShareLink('Mục Dự Án Mới 2026', buildSectionUrl('projects'))}
-                className="px-3 py-1 rounded-xl bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-700 border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Share2 className="w-3.5 h-3.5 text-orange-500" />
-                <span>Chia sẻ mục Dự án mới</span>
-              </button>
-            </div>
-            <ProjectsSection />
-          </section>
-
-          {/* ARV Video & Shorts Showcase on Homepage */}
-          {activeTab === 'home' && (
-            <HomeVideoSection
-              videos={videos}
-              onSelectVideo={handleSelectVideo}
-              onViewAllVideos={() => setActiveTab('videos')}
-            />
-          )}
         </div>
         </>
         )}
@@ -2671,13 +2776,27 @@ export default function App() {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsAuctionRemindersOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {canManageZaloAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAuctionRemindersOpen(false);
+                      setIsZaloAdminOpen(true);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-[#0068FF] hover:bg-blue-500 text-white text-xs font-black cursor-pointer"
+                  >
+                    Quản trị Zalo ZNS
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsAuctionRemindersOpen(false)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <div className="overflow-y-auto p-5 space-y-4 flex-1">
@@ -2945,6 +3064,24 @@ export default function App() {
         leads={leads}
         initialProperty={chatInitialProperty}
         initialTarget={chatInitialTarget}
+      />
+      {/* Zalo OA / ZNS Customer Registration Modal */}
+      <ZaloAuctionReminderModal
+        isOpen={Boolean(zaloReminderProp)}
+        property={zaloReminderProp}
+        currentUser={currentUser}
+        existingReceipt={zaloReminderProp ? zaloReceiptsByPropId[zaloReminderProp.id] || null : null}
+        onClose={() => setZaloReminderProp(null)}
+        onRegistered={handleZaloReminderRegistered}
+        onUnsubscribed={handleZaloReminderUnsubscribed}
+      />
+
+      {/* Zalo OA / ZNS Admin Management Panel */}
+      <ZaloAdminPanel
+        isOpen={isZaloAdminOpen}
+        adminToken={zaloAdminToken}
+        onSetAdminToken={setZaloAdminToken}
+        onClose={() => setIsZaloAdminOpen(false)}
       />
     </div>
   );

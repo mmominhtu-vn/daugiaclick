@@ -82,6 +82,10 @@ interface VibLiquidationSectionProps {
   onToggleFavorite: (id: string) => void;
   onToggleCompare: (property: Property) => void;
   onToggleWatchAuction: (property: Property) => void;
+  zaloRegisteredPropertyIds?: Set<string>;
+  onOpenZaloReminder?: (property: Property) => void;
+  canManageZaloAdmin?: boolean;
+  onOpenZaloAdmin?: () => void;
   onEditLiquidationProperty?: (property: Property) => void;
   onMarkNotificationRead: (notificationId: string) => void;
   onMarkAllNotificationsRead: () => void;
@@ -105,6 +109,10 @@ export const VibLiquidationSection: React.FC<VibLiquidationSectionProps> = ({
   onToggleFavorite,
   onToggleCompare,
   onToggleWatchAuction,
+  zaloRegisteredPropertyIds,
+  onOpenZaloReminder,
+  canManageZaloAdmin = false,
+  onOpenZaloAdmin,
   onEditLiquidationProperty,
   onMarkNotificationRead,
   onMarkAllNotificationsRead,
@@ -438,6 +446,20 @@ export const VibLiquidationSection: React.FC<VibLiquidationSectionProps> = ({
                 </>
               )}
             </button>
+
+            {canManageZaloAdmin && onOpenZaloAdmin && (
+              <button
+                type="button"
+                onClick={onOpenZaloAdmin}
+                className="px-3.5 py-2.5 rounded-xl bg-[#0068FF] hover:bg-blue-500 text-white font-black text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-lg transition-colors whitespace-nowrap"
+                title="Quản lý danh sách khách đăng ký nhắc lịch đấu giá qua Zalo ZNS"
+              >
+                <span className="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-black leading-none">
+                  ZNS
+                </span>
+                <span>Quản trị Zalo ZNS</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -1342,10 +1364,12 @@ export const VibLiquidationSection: React.FC<VibLiquidationSectionProps> = ({
                 isFavorite={favorites.includes(property.id)}
                 isCompared={compareList.some((p) => p.id === property.id)}
                 isWatchingAuction={watchedPropertyIds.has(property.id)}
+                isZaloRegistered={zaloRegisteredPropertyIds?.has(property.id) || false}
                 canEditLiquidation={canEditAuctionSchedule}
                 onToggleFavorite={onToggleFavorite}
                 onToggleCompare={onToggleCompare}
                 onToggleWatchAuction={onToggleWatchAuction}
+                onOpenZaloReminder={onOpenZaloReminder}
                 onEditLiquidation={canEditAuctionSchedule ? onEditLiquidationProperty : undefined}
                 onSelectProperty={onSelectProperty}
                 onScheduleViewing={onScheduleViewing}

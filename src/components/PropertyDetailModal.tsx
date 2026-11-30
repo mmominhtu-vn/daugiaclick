@@ -62,10 +62,12 @@ interface PropertyDetailModalProps {
   isFavorite: boolean;
   isCompared: boolean;
   auctionSubscription?: AuctionWatchSubscription | null;
+  isZaloRegistered?: boolean;
   followerCount?: number;
   onToggleFavorite: (id: string) => void;
   onToggleCompare: (property: Property) => void;
   onToggleWatchAuction?: (property: Property) => void;
+  onOpenZaloReminder?: (property: Property) => void;
   onSaveLiquidationUpdate?: (payload: LiquidationListingUpdatePayload) => void;
   onEditLiquidation?: (property: Property) => void;
   onScheduleViewing: (property: Property) => void;
@@ -86,10 +88,12 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
   isFavorite,
   isCompared,
   auctionSubscription = null,
+  isZaloRegistered = false,
   followerCount = 0,
   onToggleFavorite,
   onToggleCompare,
   onToggleWatchAuction,
+  onOpenZaloReminder,
   onSaveLiquidationUpdate,
   onEditLiquidation,
   onScheduleViewing,
@@ -607,6 +611,27 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
                         </>
                       )}
                     </button>
+
+                    {onOpenZaloReminder && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenZaloReminder(property)}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-black inline-flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md ${
+                          isZaloRegistered
+                            ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                            : 'bg-[#0068FF] hover:bg-blue-500 text-white'
+                        }`}
+                      >
+                        <span className="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-black leading-none">
+                          ZNS
+                        </span>
+                        <span>
+                          {isZaloRegistered
+                            ? 'Đã bật nhắc lịch Zalo ✓'
+                            : 'Đăng ký nhắc qua Zalo'}
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
 

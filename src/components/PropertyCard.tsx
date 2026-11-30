@@ -42,10 +42,12 @@ interface PropertyCardProps {
   isFavorite: boolean;
   isCompared: boolean;
   isWatchingAuction?: boolean;
+  isZaloRegistered?: boolean;
   canEditLiquidation?: boolean;
   onToggleFavorite: (propertyId: string) => void;
   onToggleCompare: (property: Property) => void;
   onToggleWatchAuction?: (property: Property) => void;
+  onOpenZaloReminder?: (property: Property) => void;
   onEditLiquidation?: (property: Property) => void;
   onSelectProperty: (property: Property) => void;
   onScheduleViewing: (property: Property) => void;
@@ -57,10 +59,12 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   isFavorite,
   isCompared,
   isWatchingAuction = false,
+  isZaloRegistered = false,
   canEditLiquidation = false,
   onToggleFavorite,
   onToggleCompare,
   onToggleWatchAuction,
+  onOpenZaloReminder,
   onEditLiquidation,
   onSelectProperty,
   onScheduleViewing,
@@ -392,10 +396,28 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 ) : (
                   <>
                     <Bell className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">Theo dõi đấu giá</span>
+                    <span className="truncate">Theo dõi</span>
                   </>
                 )}
               </button>
+
+              {onOpenZaloReminder && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenZaloReminder(property);
+                  }}
+                  className={`py-1.5 px-2.5 rounded-lg text-[11px] font-black flex items-center justify-center gap-1 transition-all cursor-pointer shrink-0 shadow-xs ${
+                    isZaloRegistered
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-[#0068FF] hover:bg-blue-700 text-white'
+                  }`}
+                  title="Đăng ký nhận tin nhắn Zalo ZNS tự động nhắc lịch đấu giá"
+                >
+                  <span>{isZaloRegistered ? 'Zalo ✓' : 'Nhắc Zalo'}</span>
+                </button>
+              )}
 
               {canEditLiquidation && onEditLiquidation && (
                 <button
