@@ -94,7 +94,7 @@ export const Hero: React.FC<HeroProps> = ({
   };
 
   return (
-    <div className="relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-900 text-white overflow-hidden py-14 lg:py-20 px-4 sm:px-6 lg:px-8">
+    <div className="relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-900 text-white overflow-hidden py-7 sm:py-14 lg:py-20 px-3.5 sm:px-6 lg:px-8">
       {/* Background Subtle Modern Glow and Architectural Image */}
       <div 
         className="absolute inset-0 opacity-20 bg-cover bg-center mix-blend-overlay pointer-events-none"
@@ -107,20 +107,22 @@ export const Hero: React.FC<HeroProps> = ({
 
       <div className="relative max-w-6xl mx-auto text-center">
         {/* ARV Pill Badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-orange-400 text-xs sm:text-sm font-semibold mb-6 animate-pulse-subtle">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>HỆ TRỤC DỮ LIỆU ARV: ACCURATE • REAL • VERIFIED</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span className="text-white">AI ĐỐI SOÁT ĐỊA GIỚI HÀNH CHÍNH 2026</span>
+        <div className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-3 py-1.5 rounded-2xl sm:rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-orange-400 text-[11px] sm:text-sm font-semibold mb-4 sm:mb-6">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
+            <span>CHUẨN DỮ LIỆU ARV</span>
+          </span>
+          <span className="hidden sm:inline text-white/40">•</span>
+          <span className="text-white">AI ĐỐI SOÁT ĐỊA GIỚI 2026</span>
         </div>
 
         {/* Main Heading */}
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mb-4 leading-tight">
+        <h1 className="text-2xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mb-3 sm:mb-4 leading-tight text-balance">
           Nhà Đất Tốt - Giá Tốt - <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500">Chính Sách Vay Tốt</span>
         </h1>
 
         {/* Subtitle */}
-        <p className="max-w-3xl mx-auto text-base sm:text-lg text-slate-300 mb-8 sm:mb-10 font-normal leading-relaxed">
+        <p className="max-w-3xl mx-auto text-sm sm:text-lg text-slate-300 mb-5 sm:mb-10 font-normal leading-relaxed">
           Nền tảng công nghệ bất động sản AI PropTech tiên phong loại bỏ 100% tin ảo.
           Tra cứu chính xác theo Tỉnh/Thành, Quận/Huyện (bao gồm cả quận cũ & mới sáp nhập) và Xã/Phường mới nhất.
         </p>
@@ -128,24 +130,25 @@ export const Hero: React.FC<HeroProps> = ({
         {/* Search Engine Container */}
         <div className="bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-2xl border border-white/20 text-slate-800 text-left transition-all">
           {/* Tabs: Mua Bán / Cho Thuê / Dự Án */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
-            <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-200">
+            <div className="grid grid-cols-3 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => handlePurposeChange('sale')}
-                className={`px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`px-2 sm:px-6 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap text-center ${
                   filters.purpose === 'sale'
                     ? 'bg-orange-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Mua bán nhà đất
+                <span className="sm:hidden">Mua bán</span>
+                <span className="hidden sm:inline">Mua bán nhà đất</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handlePurposeChange('rent')}
-                className={`px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`px-2 sm:px-6 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap text-center ${
                   filters.purpose === 'rent'
                     ? 'bg-orange-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -157,7 +160,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 onClick={() => handlePurposeChange('project')}
-                className={`px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`px-2 sm:px-6 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap text-center ${
                   filters.purpose === 'project'
                     ? 'bg-orange-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -168,11 +171,11 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Map vs List View Switch */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setIsMapView(!isMapView)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                className={`w-full sm:w-auto justify-center flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                   isMapView 
                     ? 'bg-orange-50 border-orange-300 text-orange-700' 
                     : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -367,7 +370,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 onClick={onSearch}
-                className="w-full h-10 bg-orange-600 hover:bg-orange-500 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-orange-600/30 transition-all cursor-pointer transform active:scale-98"
+                className="w-full h-11 sm:h-10 bg-orange-600 hover:bg-orange-500 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 shadow-md shadow-orange-600/30 transition-all cursor-pointer transform active:scale-98"
               >
                 <Search className="w-4 h-4" />
                 <span>Tìm kiếm</span>
@@ -376,18 +379,18 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
 
           {/* Quick Filters & Advanced Filters Toggle */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 mt-1 text-xs">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-slate-600 font-semibold flex items-center gap-1">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 pt-3 mt-1 text-xs">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap -mx-1 px-1 sm:mx-0 sm:px-0">
+              <span className="text-slate-600 font-semibold flex items-center gap-1 shrink-0 whitespace-nowrap">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                Khu vực trọng điểm:
+                Khu vực:
               </span>
               {quickChips.map((chip, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleQuickChipSelect(chip)}
-                  className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-700 font-medium transition-colors cursor-pointer"
+                  className="px-3 py-1.5 sm:py-1 rounded-full bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-slate-700 font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   {chip.label}
                 </button>
@@ -398,7 +401,7 @@ export const Hero: React.FC<HeroProps> = ({
                   setFilters(prev => ({ ...prev, liquidationOnly: !prev.liquidationOnly, purpose: 'sale' }));
                   onSearch();
                 }}
-                className={`px-3 py-1 rounded-full font-bold transition-colors cursor-pointer inline-flex items-center gap-1 border ${
+                className={`px-3 py-1.5 sm:py-1 rounded-full font-bold transition-colors cursor-pointer inline-flex items-center gap-1 border shrink-0 whitespace-nowrap ${
                   filters.liquidationOnly
                     ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
                     : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
@@ -412,7 +415,7 @@ export const Hero: React.FC<HeroProps> = ({
             <button
               type="button"
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className="text-orange-700 hover:text-orange-800 font-bold flex items-center gap-1 cursor-pointer ml-auto"
+              className="text-orange-700 hover:text-orange-800 font-bold flex items-center justify-center sm:justify-end gap-1.5 py-1.5 sm:py-0 cursor-pointer sm:ml-auto whitespace-nowrap"
             >
               <Filter className="w-3.5 h-3.5" />
               <span>{showAdvanced ? 'Thu gọn bộ lọc' : 'Bộ lọc nâng cao (Pháp lý, Hướng, ARV)'}</span>
@@ -487,44 +490,44 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
 
         {/* 4 Core Pillars of ARV Platform */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10 text-left">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xs flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 mt-6 sm:mt-10 text-left">
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 backdrop-blur-xs flex items-start gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="text-sm font-bold text-white">100% Địa chỉ thật</div>
-              <div className="text-xs text-slate-400 mt-0.5">Số nhà, tên đường công khai minh bạch</div>
-            </div>
-          </div>
-
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xs flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-sm font-bold text-white">AI Thẩm định giá</div>
-              <div className="text-xs text-slate-400 mt-0.5">So sánh 10,000+ giao dịch theo quý</div>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-bold text-white leading-snug">100% Địa chỉ thật</div>
+              <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-snug">Số nhà, tên đường công khai minh bạch</div>
             </div>
           </div>
 
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xs flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 backdrop-blur-xs flex items-start gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="text-sm font-bold text-white">Bộ lọc Anti-Fake</div>
-              <div className="text-xs text-slate-400 mt-0.5">Tự động triệt tiêu tin rác, tin câu khách</div>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-bold text-white leading-snug">AI Thẩm định giá</div>
+              <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-snug">So sánh 10,000+ giao dịch theo quý</div>
             </div>
           </div>
 
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xs flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5" />
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 backdrop-blur-xs flex items-start gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="text-sm font-bold text-white">Đăng tin 30 giây</div>
-              <div className="text-xs text-slate-400 mt-0.5">Trợ lý AI viết bài chuẩn SEO & chấm điểm</div>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-bold text-white leading-snug">Bộ lọc Anti-Fake</div>
+              <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-snug">Tự động triệt tiêu tin rác, tin câu khách</div>
+            </div>
+          </div>
+
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4 backdrop-blur-xs flex items-start gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-bold text-white leading-snug">Đăng tin 30 giây</div>
+              <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-snug">Trợ lý AI viết bài chuẩn SEO & chấm điểm</div>
             </div>
           </div>
         </div>

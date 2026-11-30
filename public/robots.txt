@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /?muc=quan-tri-admin
+Disallow: /?muc=quan-ly-tai-san
+
+Sitemap: https://daugia.click/sitemap.xml

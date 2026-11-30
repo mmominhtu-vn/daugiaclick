@@ -101,6 +101,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           src={imageList[safeImgIdx]}
           alt={`${property.title} - Ảnh ${safeImgIdx + 1}/${imageList.length}`}
           loading="lazy"
+          referrerPolicy="no-referrer"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
           onClick={() => onSelectProperty(property)}
         />
@@ -110,25 +111,27 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <>
             <button
               type="button"
+              aria-label="Ảnh trước"
               onClick={(e) => {
                 e.stopPropagation();
                 setCardImgIdx((prev) => (prev === 0 ? imageList.length - 1 : prev - 1));
               }}
               title="Ảnh trước"
-              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-black/50 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full bg-black/55 hover:bg-black/80 active:scale-95 text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
+              aria-label="Ảnh tiếp theo"
               onClick={(e) => {
                 e.stopPropagation();
                 setCardImgIdx((prev) => (prev === imageList.length - 1 ? 0 : prev + 1));
               }}
               title="Ảnh tiếp theo"
-              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-black/50 hover:bg-black/80 text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full bg-black/55 hover:bg-black/80 active:scale-95 text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </>
         )}

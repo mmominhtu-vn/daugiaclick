@@ -240,18 +240,34 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
     onShareProperty?.(property, shareUrl);
   };
 
+  const isMobilePhoneRevealed =
+    Boolean(currentUser) && revealedPhonePropertyIds.includes(property.id);
+
+  const handleMobilePhoneAction = () => {
+    if (!currentUser) {
+      onRequireLogin(
+        isLiquidation
+          ? 'để xem số điện thoại liên hệ tài sản thanh lý'
+          : 'để xem số điện thoại chính chủ/môi giới và được bảo vệ quyền lợi giao dịch'
+      );
+      return;
+    }
+    onPhoneRevealed(property, currentUser);
+  };
+
   return (
-    <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5 animate-in fade-in duration-200">
+    <article className="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 md:pb-8 space-y-5 animate-in fade-in duration-200">
       {/* Top Page Navigation & Breadcrumb Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-slate-200 hover:border-orange-300 text-xs font-black shadow-2xs transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-slate-200 hover:border-orange-300 text-xs font-black shadow-2xs transition-all cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Quay lại danh sách</span>
+            <span>Quay lại</span>
+            <span className="hidden sm:inline">danh sách</span>
           </button>
 
           <nav
@@ -1368,6 +1384,46 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               onDirectoryNavigate?.(action);
             }}
           />
+        </div>
+      </div>
+
+      {/* Sticky Mobile Bottom CTA Bar (Thumb-Zone Quick Contact & Schedule) */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3.5 py-2.5 pb-safe shadow-[0_-6px_24px_rgba(15,23,42,0.1)]">
+        <div className="flex items-center gap-2 max-w-xl mx-auto">
+          <div className="min-w-0 pr-1">
+            <div className="text-[10px] font-semibold text-slate-500 leading-none">Giá bán</div>
+            <div className="text-sm font-black text-orange-600 tabular-nums whitespace-nowrap mt-0.5">
+              {property.price} {property.priceUnit}
+            </div>
+          </div>
+
+          {isMobilePhoneRevealed ? (
+            <a
+              href={`tel:${property.seller.phone.replace(/\s+/g, '')}`}
+              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 active:scale-[0.98] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap"
+            >
+              <PhoneCall className="w-4 h-4 shrink-0" />
+              <span className="truncate">{property.seller.phone}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={handleMobilePhoneAction}
+              className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-slate-900 active:scale-[0.98] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap"
+            >
+              <PhoneCall className="w-4 h-4 shrink-0 text-emerald-400" />
+              <span>Xem SĐT</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onScheduleViewing(property)}
+            className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 active:scale-[0.98] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-orange-600/25 cursor-pointer whitespace-nowrap"
+          >
+            <Calendar className="w-4 h-4 shrink-0" />
+            <span>Đặt lịch xem</span>
+          </button>
         </div>
       </div>
     </article>

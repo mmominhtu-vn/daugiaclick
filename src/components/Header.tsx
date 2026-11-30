@@ -106,27 +106,27 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 h-14 sm:h-16 lg:h-18">
           {/* Logo DAUGIA.CLICK */}
-          <div className="flex items-center gap-5 xl:gap-7">
+          <div className="flex items-center gap-4 xl:gap-7 min-w-0">
             <button 
-              onClick={() => { setActiveTab('home'); }} 
-              className="flex items-center gap-2 group text-left cursor-pointer focus:outline-hidden shrink-0"
+              onClick={() => { setActiveTab('home'); setMobileMenuOpen(false); }} 
+              className="flex items-center gap-2 group text-left cursor-pointer focus:outline-hidden min-w-0"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform shrink-0">
-                <Building2 className="w-6 h-6 stroke-[2.2]" />
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform shrink-0">
+                <Building2 className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
               </div>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5 leading-none">
-                  <span className="text-lg xl:text-xl font-black tracking-tight text-slate-900 font-sans whitespace-nowrap">
+                  <span className="text-base sm:text-lg xl:text-xl font-black tracking-tight text-slate-900 font-sans whitespace-nowrap">
                     DAUGIA<span className="text-orange-600">.CLICK</span>
                   </span>
                   <span className="hidden xl:inline-block text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-sm bg-orange-100 text-orange-700 whitespace-nowrap">
                     AI PropTech
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-500 font-medium tracking-tight mt-0.5 whitespace-nowrap">
+                <span className="text-[9.5px] sm:text-[11px] text-slate-500 font-medium tracking-tight mt-0.5 truncate max-w-[165px] sm:max-w-none">
                   Nhà Đất Tốt - Giá Tốt - Chính Sách Vay Tốt
                 </span>
               </div>
@@ -143,28 +143,6 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 Mua bán
-              </button>
-
-              <button
-                onClick={() => setActiveTab('rent')}
-                className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'rent' 
-                    ? 'text-orange-600 bg-orange-50' 
-                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                Cho thuê
-              </button>
-
-              <button
-                onClick={() => setActiveTab('projects')}
-                className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                  activeTab === 'projects' 
-                    ? 'text-orange-600 bg-orange-50' 
-                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                Dự án mới
               </button>
 
               <button
@@ -304,7 +282,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Right Action Buttons */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Admin Portal Button (Chỉ hiển thị cho Admin mmo.minhtu@gmail.com) */}
             {isAdmin && (
               <button
@@ -322,14 +300,14 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* Favorites & Messages: Chỉ hiển thị khi đã đăng nhập tài khoản */}
+            {/* Favorites & Messages: Chỉ hiển thị trên sm+ (trên mobile có trong menu & thanh dưới) */}
             {currentUser && (
               <>
                 {/* Favorites Button */}
                 <button
                   onClick={onOpenFavorites}
                   title="Tin đã lưu (Yêu thích)"
-                  className="relative p-2.5 rounded-xl text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer flex items-center"
+                  className="hidden sm:flex relative p-2.5 rounded-xl text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer items-center"
                 >
                   <Heart className="w-5 h-5" />
                   {favoritesCount > 0 && (
@@ -343,7 +321,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={onOpenChat}
                   title="Tin nhắn & Hộp thư tương tác trực tiếp"
-                  className="relative p-2.5 rounded-xl text-slate-600 hover:text-orange-600 hover:bg-orange-50 transition-colors cursor-pointer flex items-center"
+                  className="hidden sm:flex relative p-2.5 rounded-xl text-slate-600 hover:text-orange-600 hover:bg-orange-50 transition-colors cursor-pointer items-center"
                 >
                   <MessageSquare className="w-5 h-5" />
                   {unreadChatCount > 0 && (
@@ -359,11 +337,11 @@ export const Header: React.FC<HeaderProps> = ({
                     type="button"
                     onClick={onOpenAuctionReminders}
                     title="Nhắc lịch đấu giá tài sản thanh lý"
-                    className="relative p-2.5 rounded-xl text-slate-600 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer flex items-center"
+                    className="relative p-2 sm:p-2.5 min-w-[40px] min-h-[40px] rounded-xl text-slate-600 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer flex items-center justify-center"
                   >
                     <Bell className="w-5 h-5" />
                     {unreadAuctionRemindersCount > 0 && (
-                      <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center shadow-xs animate-bounce">
+                      <span className="absolute top-0.5 right-0.5 sm:-top-1 sm:-right-1 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-amber-500 text-slate-950 text-[9px] sm:text-[10px] font-black flex items-center justify-center shadow-xs">
                         {unreadAuctionRemindersCount}
                       </span>
                     )}
@@ -381,10 +359,11 @@ export const Header: React.FC<HeaderProps> = ({
                   onOpenPostModal();
                 }
               }}
-              className="relative group overflow-hidden bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white px-3.5 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 hover:shadow-lg hover:shadow-orange-500/30 transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+              className="relative group overflow-hidden bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white px-2.5 sm:px-5 py-2 sm:py-2.5 min-h-[40px] rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-orange-500/20 hover:shadow-lg hover:shadow-orange-500/30 transition-all flex items-center gap-1 sm:gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
             >
-              <Sparkles className="w-4 h-4" />
-              <span className="whitespace-nowrap">Đăng tin 30s</span>
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="whitespace-nowrap hidden sm:inline">Đăng tin 30s</span>
+              <span className="whitespace-nowrap sm:hidden">Đăng tin</span>
               <span className="hidden sm:inline-block text-[11px] font-semibold bg-white/25 px-1.5 py-0.5 rounded-md">
                 AI
               </span>
@@ -529,8 +508,10 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Mobile Menu Button */}
             <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer ml-1"
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 active:bg-slate-200 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -540,7 +521,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-xl animate-in slide-in-from-top-2">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-24 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain space-y-1.5 shadow-2xl animate-in slide-in-from-top-2">
           {currentUser ? (
             <div className="p-3 bg-orange-50/70 border border-orange-200 rounded-xl mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -586,22 +567,6 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             Mua bán nhà đất
-          </button>
-          <button
-            onClick={() => { setActiveTab('rent'); setMobileMenuOpen(false); }}
-            className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-bold ${
-              activeTab === 'rent' ? 'bg-orange-50 text-orange-600' : 'text-slate-800'
-            }`}
-          >
-            Cho thuê nhà đất
-          </button>
-          <button
-            onClick={() => { setActiveTab('projects'); setMobileMenuOpen(false); }}
-            className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-bold ${
-              activeTab === 'projects' ? 'bg-orange-50 text-orange-600' : 'text-slate-800'
-            }`}
-          >
-            Dự án mới 2026
           </button>
           <button
             onClick={() => { setActiveTab('map'); setMobileMenuOpen(false); }}

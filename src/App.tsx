@@ -60,6 +60,7 @@ import {
   syncBrowserUrl,
   pushBrowserUrl,
 } from './utils/shareLink';
+import { updatePageSeo } from './utils/seo';
 import {
   addDaysIso,
   evaluateAuctionReminders,
@@ -98,6 +99,7 @@ import { InteractiveChatBox } from './components/InteractiveChatBox';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { VibLiquidationSection } from './components/VibLiquidationSection';
 import { EditLiquidationListingModal } from './components/EditLiquidationListingModal';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { VIB_LEGACY_HCM_IDS, VIB_LIQUIDATION_CONTACT_PHONE } from './data/vibLiquidationData';
 
 export default function App() {
@@ -617,6 +619,11 @@ export default function App() {
     const tinId = params.get('tin');
     const videoId = params.get('video');
     const congcu = params.get('congcu');
+    const searchQuery = params.get('q');
+
+    if (searchQuery && searchQuery.trim()) {
+      setFilters((prev) => ({ ...prev, keyword: searchQuery.trim() }));
+    }
 
     if (mucSlug) {
       const mapped = SECTION_SLUG_TO_TAB[mucSlug] || mucSlug;
@@ -765,31 +772,29 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [properties]);
 
-  // Keep browser tab title & URL synced with current active listing page, video, or section
-  useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.title = selectedProperty
-        ? `${selectedProperty.title} | ARV Land`
-        : defaultDocTitleRef.current;
-    }
-  }, [selectedProperty]);
-
+  // Keep browser URL, page title, OpenGraph, canonical & JSON-LD synced with active view
   useEffect(() => {
     if (!didInitUrl) return;
     if (selectedProperty) {
       syncBrowserUrl(buildPropertyShareUrl(selectedProperty.id, selectedProperty.purpose));
-      return;
-    }
-    if (activeShortsId) {
+    } else if (activeShortsId) {
       syncBrowserUrl(buildVideoShareUrl(activeShortsId));
-      return;
-    }
-    if (activeLongVideo) {
+    } else if (activeLongVideo) {
       syncBrowserUrl(buildVideoShareUrl(activeLongVideo.id));
-      return;
+    } else {
+      syncBrowserUrl(buildSectionUrl(activeTab));
     }
-    syncBrowserUrl(buildSectionUrl(activeTab));
-  }, [didInitUrl, activeTab, selectedProperty, activeShortsId, activeLongVideo]);
+
+    const activeVideo =
+      activeLongVideo ||
+      (activeShortsId ? videos.find((v) => v.id === activeShortsId) || null : null);
+
+    updatePageSeo({
+      activeTab,
+      selectedProperty,
+      activeVideo,
+    });
+  }, [didInitUrl, activeTab, selectedProperty, activeShortsId, activeLongVideo, videos]);
 
   const handleSelectVideo = (video: ArvVideo) => {
     if (video.format === 'vertical') {
@@ -1810,7 +1815,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3 pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-3.5">
               {POPULAR_LOCATIONS.map((loc, idx) => (
                 <div
                   key={idx}
@@ -1819,7 +1824,7 @@ export default function App() {
                     const listElem = document.getElementById('listings-container');
                     if (listElem) listElem.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="group relative h-28 sm:h-36 rounded-2xl overflow-hidden cursor-pointer shadow-xs hover:shadow-lg transition-all"
+                  className="group relative w-[44vw] min-w-[158px] shrink-0 snap-start sm:w-auto sm:min-w-0 h-28 sm:h-36 rounded-2xl overflow-hidden cursor-pointer shadow-xs hover:shadow-lg transition-all"
                 >
                   <img
                     src={loc.image}
@@ -1832,7 +1837,7 @@ export default function App() {
                     <div className="text-sm font-black group-hover:text-orange-400 transition-colors">
                       {loc.name}
                     </div>
-                    <div className="text-[11px] text-slate-300 font-medium">
+                    <div className="text-[11px] text-slate-300 font-medium tabular-nums">
                       {loc.count} tin chuẩn ARV
                     </div>
                   </div>
@@ -2858,7 +2863,7 @@ export default function App() {
 
       {/* Share Link Copied Toast */}
       {shareToast && (
-        <div className="fixed bottom-6 left-4 sm:left-6 z-50 max-w-sm sm:max-w-md bg-slate-900 text-white p-3.5 rounded-2xl shadow-2xl border border-emerald-500/60 animate-in slide-in-from-bottom-4 flex items-start gap-3">
+        <div className="fixed bottom-20 left-3 right-3 sm:right-auto sm:left-6 lg:bottom-6 z-50 max-w-sm sm:max-w-md bg-slate-900 text-white p-3.5 rounded-2xl shadow-2xl border border-emerald-500/60 animate-in slide-in-from-bottom-4 flex items-start gap-3">
           <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
             <Link2 className="w-4 h-4" />
           </div>
@@ -2887,7 +2892,7 @@ export default function App() {
 
       {/* Floating Interactive Live Chat Widget Trigger (Chỉ hiển thị khi đã đăng nhập) */}
       {currentUser && !isChatOpen && (
-        <div className="fixed bottom-6 right-6 z-40 animate-in slide-in-from-bottom-4">
+        <div className="fixed bottom-20 right-3.5 lg:bottom-6 lg:right-6 z-40 animate-in slide-in-from-bottom-4">
           <button
             type="button"
             onClick={() => {
@@ -2895,7 +2900,7 @@ export default function App() {
               setChatInitialTarget(null);
               setIsChatOpen(true);
             }}
-            className="group flex items-center gap-2.5 px-4 sm:px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold text-xs sm:text-sm shadow-2xl shadow-orange-600/40 transition-all cursor-pointer transform hover:-translate-y-1 active:translate-y-0"
+            className="group flex items-center gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 min-h-[44px] rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold text-xs sm:text-sm shadow-2xl shadow-orange-600/40 transition-all cursor-pointer transform hover:-translate-y-1 active:scale-95"
           >
             <div className="relative">
               <MessageSquare className="w-5 h-5" />
@@ -2912,6 +2917,14 @@ export default function App() {
             )}
           </button>
         </div>
+      )}
+
+      {/* Fixed Thumb-Zone Mobile Bottom Navigation (Ẩn khi đang xem chi tiết BĐS hoặc Shorts toàn màn hình) */}
+      {!selectedProperty && !activeShortsId && (
+        <MobileBottomNav
+          activeTab={activeTab}
+          onSelectTab={handleNavTab}
+        />
       )}
 
       {/* Interactive Chat Box Modal / Drawer */}
