@@ -1,0 +1,8 @@
+{
+  "name": "Daugia.click - Nền Tảng Mua Đấu Giá Bất Động Sản AI Chuẩn",
+  "description": "Nền tảng công nghệ đấu giá bất động sản AI hàng đầu Việt Nam: Nhà Đất Tốt - Giá Tốt - Chính Sách Vay Tốt. Tìm kiếm thông minh, định giá AI, đăng tin siêu tốc 30s.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
